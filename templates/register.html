@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <h2 style="text-align: center; margin-bottom: 30px;">Register</h2>
+    
+    <form id="registerForm">
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" required>
+        </div>
+        
+        <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="firstName" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="lastName" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Interests (hold Ctrl to select multiple)</label>
+            <select id="interests" multiple size="6">
+                <option value="1">AI</option>
+                <option value="2">Software Development</option>
+                <option value="3">Semantic Ontology</option>
+                <option value="4">Business</option>
+                <option value="5">Data Science</option>
+                <option value="6">Research</option>
+                <option value="7">Innovation</option>
+                <option value="8">Cybersecurity</option>
+            </select>
+        </div>
+        
+        <div id="message"></div>
+        
+        <button type="submit" class="btn" style="width: 100%;">Register</button>
+    </form>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const interestSelect = document.getElementById('interests');
+    const selectedInterests = Array.from(interestSelect.selectedOptions).map(opt => parseInt(opt.value));
+    
+    const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            email: document.getElementById('email').value,
+            first_name: document.getElementById('firstName').value,
+            last_name: document.getElementById('lastName').value,
+            password: document.getElementById('password').value,
+            interest_ids: selectedInterests
+        })
+    });
+    
+    const data = await response.json();
+    const msg = document.getElementById('message');
+    
+    if (response.ok) {
+        msg.innerHTML = '<div class="alert alert-success">Success! Redirecting...</div>';
+        setTimeout(() => window.location.href = '/dashboard', 1500);
+    } else {
+        msg.innerHTML = '<div class="alert alert-error">' + data.error + '</div>';
+    }
+});
+</script>
+{% endblock %}
